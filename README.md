@@ -1,40 +1,71 @@
-<h1>Complete Full Calendar Full-sized drag & drop event calendar</h1>
+# Complete Full Calendar
 
-<h2>Getting Set Up</h2>
+Calendario de eventos a tamaño completo con arrastrar y soltar, basado en
+[FullCalendar 7](https://fullcalendar.io/). Es JavaScript moderno sin jQuery ni
+paso de compilación: basta con abrir `index.html` en el navegador.
 
-<h3>Direct Download</h3>
-<a href="https://github.com/neotic82/CompleteFullCalendar/archive/master.zip">Download</a> the ZIP code and execute index.html
+![Vista mensual](docs/calendar.png)
 
+## Funcionalidades
 
-<h3>Clone Git Repo</h3>
+- Vistas de mes, semana, día y agenda (en móvil empieza en la vista agenda).
+- **Crear eventos** seleccionando un día o un rango de horas.
+- **Editar y eliminar** eventos haciendo clic sobre ellos (título, URL,
+  comentarios, color, todo el día, inicio y fin).
+- **Arrastrar y redimensionar** eventos para cambiar sus fechas.
+- **Tooltip** con la información del evento al pasar el ratón.
+- Eventos de **solo lectura** (`editable: false`): se pueden consultar pero no modificar.
+- Los eventos con URL muestran un botón **«Abrir enlace»** en lugar de navegar directamente.
+- Los eventos se **guardan en `localStorage`**, así que se conservan al recargar la página.
+  El botón «Restaurar ejemplos» vuelve a cargar los datos de demostración.
 
-git clone git://github.com/arshaw/fullcalendar.git
+![Edición de un evento](docs/edit-event.png)
 
-<h4>Info</h4>
+## Uso
 
-<strong>Default lenguaje : Es </strong> (can change the lenguaje in perso.js)
+```bash
+git clone https://github.com/neotic82/complete-full-calendar.git
+```
 
-<h5>Captures</h5>
+Abre `index.html` directamente en el navegador, o sírvelo con cualquier servidor estático:
 
-- <strong>General</strong>
+```bash
+npx serve .
+```
 
-<img src="https://raw.githubusercontent.com/neotic82/CompleteFullCalendar/master/img_examples/calendar.jpg"/>
+## Estructura
 
-- <strong>Add Action</strong>
+```
+index.html          Página y formulario (<dialog>) de creación/edición
+css/app.css         Estilos de la aplicación
+js/app.js           Lógica: configuración, datos de ejemplo, diálogo, tooltip y persistencia
+vendor/fullcalendar FullCalendar 7.1.5 (build global), tema "forma" y locale "es"
+```
 
-<img src="https://raw.githubusercontent.com/neotic82/CompleteFullCalendar/master/img_examples/calendar_add.jpg"/>
+## Configuración
 
+Las opciones principales están en el objeto `CONFIG` al principio de `js/app.js`:
 
-- <strong>Qtips to show action info quickly on mouse over</strong>
+| Opción         | Descripción                                        | Por defecto       |
+| -------------- | -------------------------------------------------- | ----------------- |
+| `locale`       | Idioma del calendario                              | `'es'`            |
+| `firstDay`     | Primer día de la semana (`0` domingo, `1` lunes)   | `1`               |
+| `slotMinTime`  | Primera hora visible en las vistas semana/día      | `'08:00:00'`      |
+| `slotMaxTime`  | Última hora visible en las vistas semana/día       | `'21:00:00'`      |
+| `colors`       | Paleta de colores disponible para los eventos      | 9 colores         |
+| `storageKey`   | Clave de `localStorage` donde se guardan los eventos | `complete-full-calendar.events.v1` |
 
-<img src="https://raw.githubusercontent.com/neotic82/CompleteFullCalendar/master/img_examples/qtip.jpg"/>
+Para cambiar de idioma, copia el locale correspondiente del paquete
+[`fullcalendar`](https://www.npmjs.com/package/fullcalendar) (`locales/<idioma>/global.js`)
+a `vendor/fullcalendar/locales/`, cárgalo en `index.html` y cambia `CONFIG.locale`.
 
+### Conectar con un servidor
 
-- <strong>Clasedit to format text</strong>
+Los eventos se guardan en el navegador. Para guardarlos en un backend, sustituye
+el objeto `storage` de `js/app.js` por llamadas `fetch()` a tu API, o usa
+`events: '/api/events'` como [fuente JSON](https://fullcalendar.io/docs/events-json-feed)
+de FullCalendar.
 
-<img src="https://raw.githubusercontent.com/neotic82/CompleteFullCalendar/master/img_examples/classyedit.jpg"/>
+## Licencia
 
-
-- <strong>ColorPicker and Datetimepicker</strong>
-
-<img src="https://raw.githubusercontent.com/neotic82/CompleteFullCalendar/master/img_examples/colorpicker-datetimepicker.jpg"/>
+FullCalendar se distribuye bajo licencia MIT (ver `vendor/fullcalendar/LICENSE.md`).
