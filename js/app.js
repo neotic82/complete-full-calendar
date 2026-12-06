@@ -13,6 +13,7 @@
   const CONFIG = {
     locale: 'es', // idioma (hay que cargar también vendor/fullcalendar/locales/<idioma>.global.js)
     storageKey: 'complete-full-calendar.events.v1',
+    themeKey: 'complete-full-calendar.theme', // 'light' | 'dark' (si no existe, se sigue al sistema)
     slotMinTime: '08:00:00', // primera hora visible en las vistas semana/día
     slotMaxTime: '21:00:00', // última hora visible en las vistas semana/día
     firstDay: 1, // 1 = lunes, 0 = domingo
@@ -35,6 +36,8 @@
     description: 'Descripción',
     reset: 'Restaurar ejemplos',
     create: 'Nuevo evento',
+    darkMode: 'Modo oscuro',
+    lightMode: 'Modo claro',
     storageUnavailable: 'No se pueden guardar los eventos en este navegador; los cambios se perderán al recargar.',
   };
 
@@ -153,10 +156,9 @@
       }
     })(),
 
-    load() {
-      if (!this.available) return null;
+    /** Convierte el JSON guardado en un array de eventos (null si no es válido) */
+    parse(raw) {
       try {
-        const raw = localStorage.getItem(CONFIG.storageKey);
         const data = raw ? JSON.parse(raw) : null;
         return Array.isArray(data) ? data : null;
       } catch {
@@ -164,10 +166,17 @@
       }
     },
 
+    load() {
+      return this.available ? this.parse(localStorage.getItem(CONFIG.storageKey)) : null;
+    },
+
     save(events) {
       if (!this.available) return;
       try {
-        localStorage.setItem(CONFIG.storageKey, JSON.stringify(events));
+        const json = JSON.stringify(events);
+        // Evita escrituras innecesarias (y bucles de sincronización entre pestañas)
+        if (localStorage.getItem(CONFIG.storageKey) === json) return;
+        localStorage.setItem(CONFIG.storageKey, json);
       } catch (err) {
         console.warn('No se pudieron guardar los eventos', err);
       }
@@ -176,7 +185,33 @@
     clear() {
       if (this.available) localStorage.removeItem(CONFIG.storageKey);
     },
+
+    getTheme() {
+      if (!this.available) return null;
+      const theme = localStorage.getItem(CONFIG.themeKey);
+      return theme === 'light' || theme === 'dark' ? theme : null;
+    },
+
+    setTheme(theme) {
+      if (this.available) localStorage.setItem(CONFIG.themeKey, theme);
+    },
   };
+
+  // ---------------------------------------------------------------------------
+  // Modo claro / oscuro
+  // ---------------------------------------------------------------------------
+
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  /** Tema activo: el elegido por el usuario o, si no eligió, el del sistema */
+  const currentTheme = () => storage.getTheme() || (darkQuery.matches ? 'dark' : 'light');
+
+  function applyTheme() {
+    // El atributo en <html> lo usan tanto app.css como la paleta del tema de FullCalendar
+    document.documentElement.dataset.colorScheme = currentTheme();
+  }
+
+  applyTheme();
 
   function isEditable(event) {
     return event.startEditable !== false || event.durationEditable !== false;
@@ -518,11 +553,43 @@
           right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek create',
         },
     footerToolbar: narrow
-      ? { left: 'listWeek,dayGridMonth', right: 'reset' }
-      : { right: 'reset' },
+      ? { left: 'listWeek,dayGridMonth', right: 'theme reset' }
+      : { right: 'theme reset' },
     // En pantallas estrechas se usa un título más corto
     titleFormat: narrow ? { month: 'short', day: 'numeric' } : undefined,
   });
+
+  /** Botones personalizados de la barra (se regeneran al cambiar de tema) */
+  function buildButtons() {
+    const dark = currentTheme() === 'dark';
+    return {
+      create: {
+        text: TEXT.create,
+        hint: TEXT.create,
+        isPrimary: true,
+        click: openCreateDialog,
+      },
+      reset: {
+        text: TEXT.reset,
+        hint: TEXT.reset,
+        click: () => {
+          if (!confirm(TEXT.confirmReset)) return;
+          storage.clear();
+          calendar.removeAllEvents();
+          sampleEvents().forEach((e) => calendar.addEvent(e));
+        },
+      },
+      theme: {
+        text: dark ? TEXT.lightMode : TEXT.darkMode,
+        hint: dark ? TEXT.lightMode : TEXT.darkMode,
+        click: () => {
+          storage.setTheme(dark ? 'light' : 'dark');
+          applyTheme();
+          calendar.setOption('buttons', buildButtons());
+        },
+      },
+    };
+  }
 
   /** Abre el formulario de creación con una hora razonable (botón "Nuevo evento") */
   function openCreateDialog() {
@@ -540,24 +607,7 @@
     firstDay: CONFIG.firstDay,
     initialView: narrowQuery.matches ? 'listWeek' : 'dayGridMonth',
     ...layoutOptions(narrowQuery.matches),
-    buttons: {
-      create: {
-        text: TEXT.create,
-        hint: TEXT.create,
-        isPrimary: true,
-        click: openCreateDialog,
-      },
-      reset: {
-        text: TEXT.reset,
-        hint: TEXT.reset,
-        click: () => {
-          if (!confirm(TEXT.confirmReset)) return;
-          storage.clear();
-          calendar.removeAllEvents();
-          sampleEvents().forEach((e) => calendar.addEvent(e));
-        },
-      },
-    },
+    buttons: buildButtons(),
     height: 'auto',
     navLinks: true,
     nowIndicator: true,
@@ -605,5 +655,36 @@
     for (const [name, value] of Object.entries(options)) calendar.setOption(name, value);
     calendar.changeView(matches ? 'listWeek' : 'dayGridMonth');
   });
+  // Seguir el tema del sistema mientras el usuario no haya elegido uno
+  darkQuery.addEventListener('change', () => {
+    if (storage.getTheme()) return;
+    applyTheme();
+    calendar.setOption('buttons', buildButtons());
+  });
+
+  // Sincronizar los cambios hechos en otras pestañas o ventanas
+  window.addEventListener('storage', (e) => {
+    if (e.key === CONFIG.themeKey) {
+      applyTheme();
+      calendar.setOption('buttons', buildButtons());
+      return;
+    }
+    if (e.key !== CONFIG.storageKey && e.key !== null) return;
+
+    // newValue null = se borraron los datos (p. ej. "Restaurar ejemplos" en otra pestaña)
+    const events = storage.parse(e.newValue) || sampleEvents();
+    const editingId = dialog.open && currentEvent ? currentEvent.id : null;
+    hideTooltip();
+    calendar.batchRendering(() => {
+      calendar.removeAllEvents();
+      events.forEach((ev) => calendar.addEvent(ev));
+    });
+    if (editingId) {
+      // Si el evento que se estaba editando se borró en otra pestaña, se cierra el formulario
+      currentEvent = calendar.getEventById(editingId);
+      if (!currentEvent) closeDialog();
+    }
+  });
+
   window.calendar = calendar; // útil para depurar desde la consola
 })();

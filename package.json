@@ -1,0 +1,13 @@
+{
+  "name": "complete-full-calendar",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Calendario de eventos con FullCalendar 7, sin jQuery ni paso de compilación",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

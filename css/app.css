@@ -9,7 +9,25 @@
   --app-danger: #c62828;
   --app-radius: 10px;
   --app-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+  --app-input-bg: #ffffff;
+  --app-hover: #f3f4f6;
   color-scheme: light;
+}
+
+/* Modo oscuro: el atributo lo pone js/app.js según la preferencia del usuario o del sistema */
+[data-color-scheme="dark"] {
+  --app-bg: #0b1120;
+  --app-surface: #030712;
+  --app-text: #f3f4f6;
+  --app-muted: #9ca3af;
+  --app-border: #374151;
+  --app-primary: #3788d8;
+  --app-primary-hover: #4a9be8;
+  --app-danger: #f87171;
+  --app-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  --app-input-bg: #111827;
+  --app-hover: #1f2937;
+  color-scheme: dark;
 }
 
 *,
@@ -39,6 +57,7 @@ body {
 /* ---------- Diálogo ---------- */
 
 dialog {
+  background: var(--app-surface);
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   padding: 0;
@@ -102,7 +121,7 @@ dialog form {
   color: inherit;
   border: 1px solid var(--app-border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--app-input-bg);
 }
 
 .field textarea {
@@ -161,7 +180,7 @@ dialog form {
 
 .swatch[aria-checked="true"] {
   border-color: var(--app-text);
-  box-shadow: inset 0 0 0 2px #fff;
+  box-shadow: inset 0 0 0 2px var(--app-surface);
 }
 
 .swatch:focus-visible {
@@ -193,14 +212,14 @@ dialog form {
   padding: 8px 14px;
   border: 1px solid var(--app-border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--app-surface);
   color: var(--app-text);
   text-decoration: none;
   font-size: 0.9rem;
 }
 
 .button:hover {
-  background: #f3f4f6;
+  background: var(--app-hover);
 }
 
 .button-primary {
@@ -230,7 +249,7 @@ dialog form {
 }
 
 .icon-button:hover {
-  background: #f3f4f6;
+  background: var(--app-hover);
 }
 
 [hidden] {
@@ -285,4 +304,9 @@ dialog form {
   .field-row {
     grid-template-columns: 1fr;
   }
+}
+
+[data-color-scheme="dark"] .tooltip {
+  background: #1f2937;
+  border: 1px solid var(--app-border);
 }

@@ -20,6 +20,9 @@ paso de compilación: basta con abrir `index.html` en el navegador.
 - Los eventos con URL muestran un botón **«Abrir enlace»** en lugar de navegar directamente.
 - Los eventos se **guardan en `localStorage`**, así que se conservan al recargar la página.
   El botón «Restaurar ejemplos» vuelve a cargar los datos de demostración.
+- Los cambios se **sincronizan entre pestañas** abiertas del mismo navegador.
+- **Modo oscuro**: sigue al sistema por defecto y se puede cambiar con el botón
+  «Modo oscuro / Modo claro» (la elección se recuerda).
 
 ![Edición de un evento](docs/edit-event.png)
 
@@ -35,13 +38,25 @@ Abre `index.html` directamente en el navegador, o sírvelo con cualquier servido
 npx serve .
 ```
 
+## Tests
+
+Tests de extremo a extremo con [Playwright](https://playwright.dev/) y el runner nativo de Node
+(`node --test`). Se ejecutan también en GitHub Actions en cada push.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Estructura
 
 ```
 index.html          Página y formulario (<dialog>) de creación/edición
 css/app.css         Estilos de la aplicación
 js/app.js           Lógica: configuración, datos de ejemplo, diálogo, tooltip y persistencia
-vendor/fullcalendar FullCalendar 7.1.5 (build global), tema "forma" y locale "es"
+tests/              Tests de extremo a extremo (Playwright + node:test)
+vendor/fullcalendar FullCalendar 7.1.5 (build global minificado), tema "forma" y locale "es"
 ```
 
 ## Configuración
@@ -57,6 +72,7 @@ Las opciones principales están en el objeto `CONFIG` al principio de `js/app.js
 | `colors`       | Paleta de colores disponible para los eventos      | 9 colores         |
 | `colorNames`   | Nombres accesibles de cada color de la paleta      | Azul, Verde…      |
 | `storageKey`   | Clave de `localStorage` donde se guardan los eventos | `complete-full-calendar.events.v1` |
+| `themeKey`     | Clave de `localStorage` del tema elegido           | `complete-full-calendar.theme` |
 
 Para cambiar de idioma, copia el locale correspondiente del paquete
 [`fullcalendar`](https://www.npmjs.com/package/fullcalendar) (`locales/<idioma>/global.js`)
