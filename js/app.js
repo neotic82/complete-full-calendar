@@ -17,6 +17,7 @@
     slotMaxTime: '21:00:00', // última hora visible en las vistas semana/día
     firstDay: 1, // 1 = lunes, 0 = domingo
     colors: ['#0f6cbd', '#00838f', '#2e7d32', '#827717', '#ef6c00', '#c62828', '#ad1457', '#6a1b9a', '#455a64'],
+    colorNames: ['Azul', 'Turquesa', 'Verde', 'Oliva', 'Naranja', 'Rojo', 'Frambuesa', 'Morado', 'Gris'],
   };
 
   const TEXT = {
@@ -33,6 +34,7 @@
     end: 'Fin',
     description: 'Descripción',
     reset: 'Restaurar ejemplos',
+    create: 'Nuevo evento',
     storageUnavailable: 'No se pueden guardar los eventos en este navegador; los cambios se perderán al recargar.',
   };
 
@@ -253,6 +255,7 @@
   }
 
   document.addEventListener('mousemove', moveTooltip, { passive: true });
+  window.addEventListener('scroll', hideTooltip, { passive: true });
 
   // ---------------------------------------------------------------------------
   // Diálogo de creación / edición
@@ -279,17 +282,30 @@
   let selectedColor = CONFIG.colors[0];
 
   // Paleta de colores accesible (radiogroup)
-  for (const color of CONFIG.colors) {
+  CONFIG.colors.forEach((color, index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'swatch';
     button.style.background = color;
     button.dataset.color = color;
     button.setAttribute('role', 'radio');
-    button.setAttribute('aria-label', color);
+    button.setAttribute('aria-label', CONFIG.colorNames[index] || color);
+    button.title = CONFIG.colorNames[index] || color;
     button.addEventListener('click', () => selectColor(color));
     swatches.append(button);
-  }
+  });
+
+  // Navegación con flechas dentro del grupo de colores (patrón "roving tabindex")
+  swatches.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const buttons = [...swatches.children];
+    const current = buttons.indexOf(document.activeElement);
+    const next = buttons[(current + step + buttons.length) % buttons.length];
+    selectColor(next.dataset.color);
+    next.focus();
+  });
 
   function selectColor(color) {
     selectedColor = color;
@@ -490,20 +506,47 @@
   const storedEvents = storage.load();
   if (!storage.available) console.warn(TEXT.storageUnavailable);
 
-  const isNarrow = window.matchMedia('(max-width: 640px)').matches;
+  const narrowQuery = window.matchMedia('(max-width: 640px)');
+
+  /** Opciones que dependen del ancho de pantalla */
+  const layoutOptions = (narrow) => ({
+    headerToolbar: narrow
+      ? { left: 'prev,next today', center: 'title', right: 'create' }
+      : {
+          left: 'prevYear,prev,next,nextYear today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek create',
+        },
+    footerToolbar: narrow
+      ? { left: 'listWeek,dayGridMonth', right: 'reset' }
+      : { right: 'reset' },
+    // En pantallas estrechas se usa un título más corto
+    titleFormat: narrow ? { month: 'short', day: 'numeric' } : undefined,
+  });
+
+  /** Abre el formulario de creación con una hora razonable (botón "Nuevo evento") */
+  function openCreateDialog() {
+    const now = new Date();
+    const base = calendar.getDate();
+    const start = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    const isToday = toDateStr(start) === toDateStr(now);
+    start.setHours(isToday ? Math.min(now.getHours() + 1, 23) : 9);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    openDialog({ start, end, allDay: false });
+  }
 
   const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
     locale: CONFIG.locale,
     firstDay: CONFIG.firstDay,
-    initialView: isNarrow ? 'listWeek' : 'dayGridMonth',
-    headerToolbar: isNarrow
-      ? { left: 'prev,next today', center: 'title', right: 'listWeek,dayGridMonth' }
-      : {
-          left: 'prevYear,prev,next,nextYear today',
-          center: 'title',
-          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek reset',
-        },
+    initialView: narrowQuery.matches ? 'listWeek' : 'dayGridMonth',
+    ...layoutOptions(narrowQuery.matches),
     buttons: {
+      create: {
+        text: TEXT.create,
+        hint: TEXT.create,
+        isPrimary: true,
+        click: openCreateDialog,
+      },
       reset: {
         text: TEXT.reset,
         hint: TEXT.reset,
@@ -515,8 +558,6 @@
         },
       },
     },
-    // En pantallas estrechas se usa un título más corto
-    titleFormat: isNarrow ? { month: 'short', day: 'numeric' } : undefined,
     height: 'auto',
     navLinks: true,
     nowIndicator: true,
@@ -557,5 +598,12 @@
   });
 
   calendar.render();
+
+  // Adaptar la barra de herramientas y la vista al girar o redimensionar la pantalla
+  narrowQuery.addEventListener('change', ({ matches }) => {
+    const options = layoutOptions(matches);
+    for (const [name, value] of Object.entries(options)) calendar.setOption(name, value);
+    calendar.changeView(matches ? 'listWeek' : 'dayGridMonth');
+  });
   window.calendar = calendar; // útil para depurar desde la consola
 })();

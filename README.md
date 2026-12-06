@@ -8,8 +8,10 @@ paso de compilación: basta con abrir `index.html` en el navegador.
 
 ## Funcionalidades
 
-- Vistas de mes, semana, día y agenda (en móvil empieza en la vista agenda).
-- **Crear eventos** seleccionando un día o un rango de horas.
+- Vistas de mes, semana, día y agenda. En pantallas estrechas empieza en la vista agenda
+  y la barra se adapta al girar o redimensionar la pantalla.
+- **Crear eventos** seleccionando un día o un rango de horas, o con el botón «Nuevo evento»
+  (útil en móvil y con teclado).
 - **Editar y eliminar** eventos haciendo clic sobre ellos (título, URL,
   comentarios, color, todo el día, inicio y fin).
 - **Arrastrar y redimensionar** eventos para cambiar sus fechas.
@@ -53,6 +55,7 @@ Las opciones principales están en el objeto `CONFIG` al principio de `js/app.js
 | `slotMinTime`  | Primera hora visible en las vistas semana/día      | `'08:00:00'`      |
 | `slotMaxTime`  | Última hora visible en las vistas semana/día       | `'21:00:00'`      |
 | `colors`       | Paleta de colores disponible para los eventos      | 9 colores         |
+| `colorNames`   | Nombres accesibles de cada color de la paleta      | Azul, Verde…      |
 | `storageKey`   | Clave de `localStorage` donde se guardan los eventos | `complete-full-calendar.events.v1` |
 
 Para cambiar de idioma, copia el locale correspondiente del paquete
