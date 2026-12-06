@@ -609,6 +609,13 @@
     ...layoutOptions(narrowQuery.matches),
     buttons: buildButtons(),
     height: 'auto',
+    // En la vista agenda los títulos pueden ocupar varias líneas en vez de cortarse
+    views: {
+      list: {
+        listItemEventInnerClass: 'cfc-list-inner',
+        listItemEventTitleClass: 'cfc-list-title',
+      },
+    },
     navLinks: true,
     nowIndicator: true,
     dayMaxEvents: true,

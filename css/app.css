@@ -310,3 +310,22 @@ dialog form {
   background: #1f2937;
   border: 1px solid var(--app-border);
 }
+
+/* ---------- Vista agenda ---------- */
+
+.cfc-list-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  /* En móvil la hora va encima del título para dejarle todo el ancho */
+  .cfc-list-inner {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .cfc-list-inner > * {
+    flex-basis: 100%;
+  }
+}

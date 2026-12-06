@@ -24,7 +24,41 @@ paso de compilación: basta con abrir `index.html` en el navegador.
 - **Modo oscuro**: sigue al sistema por defecto y se puede cambiar con el botón
   «Modo oscuro / Modo claro» (la elección se recuerda).
 
+## Capturas
+
+### Vista semanal con tooltip
+
+Al pasar el ratón por un evento se muestran sus fechas y su descripción.
+
+![Vista semanal con tooltip](docs/week-tooltip.png)
+
+### Crear un evento
+
+Selecciona un rango de horas (o pulsa «Nuevo evento») y rellena el formulario.
+
+![Formulario de nuevo evento](docs/create-event.png)
+
+### Editar o eliminar un evento
+
+Haz clic en un evento para modificarlo o borrarlo.
+
 ![Edición de un evento](docs/edit-event.png)
+
+### Vista agenda
+
+Lista de los eventos de la semana.
+
+![Vista agenda](docs/agenda.png)
+
+### Modo oscuro
+
+![Modo oscuro](docs/dark-mode.png)
+
+### Móvil
+
+En pantallas estrechas se abre la vista agenda y la barra de herramientas se compacta.
+
+<img src="docs/mobile.png" alt="Vista en móvil" width="320">
 
 ## Uso
 
